@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LEGEND EARN | المشروع الكامل</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --bg: #050505; --card: #121212; --blue: #00d9ff; --green: #00ff88; --red: #ff3e3e; --text: #fff; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; padding-bottom: 80px; overflow-x: hidden; }
+        
+        /* واجهة الدخول */
+        #login-page { position: fixed; inset: 0; background: var(--bg); z-index: 9999; display: flex; justify-content: center; align-items: center; }
+        .login-box { background: var(--card); padding: 30px; border-radius: 20px; border: 1px solid var(--blue); width: 85%; max-width: 350px; text-align: center; }
+        
+        /* الهيدر */
+        header { padding: 15px; display: flex; justify-content: space-between; align-items: center; background: var(--card); border-bottom: 2px solid var(--blue); position: sticky; top: 0; z-index: 100; }
+        .pts-rect { background: rgba(0,217,255,0.1); border: 1px solid var(--blue); padding: 5px 12px; border-radius: 5px; color: var(--blue); font-weight: bold; font-size: 14px; }
+        .logout-link { color: var(--red); cursor: pointer; font-size: 13px; font-weight: bold; padding: 5px; }
+
+        /* العناصر العامة */
+        input, select, textarea { width: 100%; padding: 12px; margin: 10px 0; background: #000; color: #fff; border: 1px solid #333; border-radius: 8px; box-sizing: border-box; }
+        .btn-main { width: 100%; padding: 12px; background: var(--blue); border: none; border-radius: 8px; font-weight: bold; cursor: pointer; color: #000; }
+        .page { display: none; padding: 20px; }
+        .page.active { display: block; }
+        
+        /* التصميم الرئيسي */
+        .gift-box { text-align: center; padding: 15px; background: rgba(0,255,136,0.1); border-radius: 15px; border: 1px dashed var(--green); margin-bottom: 20px; cursor: pointer; }
+        .offers-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .card-item { background: var(--card); padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #222; cursor: pointer; }
+
+        /* المتصدرون */
+        .leader-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--card); margin-bottom: 8px; border-radius: 10px; border: 1px solid #222; }
+        .rank-1 { border-color: gold; color: gold; }
+        .rank-2 { border-color: silver; color: silver; }
+        .rank-3 { border-color: #cd7f32; color: #cd7f32; }
+
+        /* المنيو السفلي */
+        nav { position: fixed; bottom: 0; width: 100%; background: var(--card); display: flex; justify-content: space-around; padding: 12px 0; border-top: 1px solid #333; z-index: 100; }
+        .nav-item { color: #666; text-align: center; font-size: 10px; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--green); }
+        .nav-item i { font-size: 20px; display: block; margin-bottom: 3px; }
+
+        /* النوافذ */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 10000; justify-content: center; align-items: center; }
+        .modal-content { background: var(--card); width: 85%; max-width: 400px; padding: 25px; border-radius: 20px; border: 1px solid var(--blue); position: relative; }
+        .close-x { position: absolute; top: 10px; right: 15px; font-size: 25px; cursor: pointer; }
+        .admin-tool { background: var(--red); color: white; border: none; padding: 4px 8px; border-radius: 4px; font-size: 10px; margin-top: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div id="login-page">
+        <div class="login-box">
+            <h1 style="color:var(--blue)">LEGEND EARN</h1>
+            <input type="text" id="user-in" placeholder="اسم المستخدم">
+            <input type="password" id="pass-in" placeholder="كلمة السر">
+            <button class="btn-main" onclick="handleLogin()">تسجيل الدخول</button>
+        </div>
+    </div>
+
+    <div id="main-app" style="display:none">
+        <header>
+            <div class="logout-link" onclick="openModal('logout-confirm')">خروج <i class="fas fa-sign-out-alt"></i></div>
+            <div id="admin-indicator" style="display:none; color:var(--red); font-weight:bold;">لوحة المسؤول</div>
+            <div class="pts-rect" id="user-pts-box">0 PT</div>
+        </header>
+
+        <div id="home-page" class="page active">
+            <div class="gift-box" onclick="claimGift()">
+                <i class="fas fa-gift fa-2x" style="color:var(--green)"></i><br>
+                <b id="gift-timer-text">هدية يومية (جاهزة)</b>
+            </div>
+            <h3>شركات العروض</h3>
+            <div class="offers-grid">
+                <div class="card-item" onclick="openLink(0)">Offery</div>
+                <div class="card-item" onclick="openLink(1)">Lootably</div>
+                <div class="card-item" onclick="openLink(2)">Gemiwall</div>
+                <div class="card-item" onclick="openLink(3)">PubScale</div>
+            </div>
+        </div>
+
+        <div id="leader-page" class="page">
+            <h3>المتصدرون</h3>
+            <div id="leaders-list"></div>
+        </div>
+
+        <div id="wallet-page" class="page">
+            <h3>المحفظة</h3>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('Google Play')">جوجل بلاي</div>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('Amazon')">أمازون</div>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('Roblox')">روبلوكس</div>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('Visa')">فيزا</div>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('Proxies')">بروكسيات (1$)</div>
+            <div class="card-item" style="margin-bottom:10px" onclick="openWithdraw('US Number')">أرقام أمريكية (1$)</div>
+        </div>
+
+        <div id="orders-page" class="page">
+            <div id="user-orders-view">
+                <h3>سحوباتك</h3>
+                <div class="status-nav" style="display:flex; justify-content:space-around; margin-bottom:15px; font-size:12px;">
+                    <span onclick="filterOrders('pending')" style="color:orange">المعالجة</span>
+                    <span onclick="filterOrders('rejected')" style="color:var(--red)">المرفوضة</span>
+                    <span onclick="filterOrders('completed')" style="color:var(--green)">المكتملة</span>
+                </div>
+                <div id="orders-display"></div>
+            </div>
+        </div>
+
+        <div id="contact-page" class="page">
+            <h3>تواصل مع المطور</h3>
+            <div id="user-contact">
+                <textarea id="msg-input" placeholder="اكتب رسالتك للمطور..."></textarea>
+                <button class="btn-main" onclick="sendMsg()">إرسال</button>
+            </div>
+            <div id="admin-msgs-view" style="display:none"></div>
+        </div>
+
+        <nav>
+            <div class="nav-item active" onclick="showP('home-page', this)"><i class="fas fa-home"></i>الرئيسية</div>
+            <div class="nav-item" onclick="showP('leader-page', this)"><i class="fas fa-trophy"></i>المتصدرون</div>
+            <div class="nav-item" onclick="showP('wallet-page', this)"><i class="fas fa-wallet"></i>المحفظة</div>
+            <div class="nav-item" onclick="showP('orders-page', this)"><i class="fas fa-history"></i>السحوبات</div>
+            <div class="nav-item" onclick="showP('contact-page', this)"><i class="fas fa-envelope"></i>تواصل</div>
+        </nav>
+    </div>
+
+    <div id="logout-confirm" class="modal">
+        <div class="modal-content" style="text-align:center">
+            <h3>تسجيل الخروج</h3>
+            <p>هل تريد العودة لصفحة الدخول؟</p>
+            <button class="btn-main" style="background:var(--red); color:#fff" onclick="forceLogout()">نعم، خروج</button>
+            <button class="btn-main" style="background:#333; color:#fff; margin-top:10px" onclick="closeM('logout-confirm')">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="admin-2fa" class="modal">
+        <div class="modal-content">
+            <span class="close-x" onclick="closeM('admin-2fa')">&times;</span>
+            <h3 style="color:var(--red)">تأكيد الأدمن</h3>
+            <input type="password" id="admin-p2" placeholder="كلمة السر الثانية">
+            <button class="btn-main" style="background:var(--red); color:#fff" onclick="checkAdminFinal()">دخول</button>
+        </div>
+    </div>
+
+    <div id="w-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-x" onclick="closeM('w-modal')">&times;</span>
+            <h3 id="w-title">سحب</h3>
+            <select id="w-select"></select>
+            <input type="text" id="w-id" placeholder="الإيميل أو ID الحساب">
+            <button class="btn-main" onclick="confirmWithdraw()">إرسال الطلب</button>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <script>
+        // الرابط الجديد الخاص بك الذي أنشأته أنت
+        const firebaseConfig = { databaseURL: "https://mychatapp-ca2bd-default-rtdb.firebaseio.com" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+
+        let user = ""; let pts = 0; let isAdmin = false;
+        const links = [
+            "https://offery.io/offerwall/ezsgqwu9cqjgmvd7nf3nnhtc8o7jlb/cc4bfc57-839d-46d0-8c92-85c875d32900",
+            "https://wall.lootably.com/?placementID=clkvkderk04hs01wx6htx0q7p&sid=cc4bfc57-839d-46d0-8c92-85c875d32900",
+            "https://gemiwall.com/696070878a598eaaae6d2a44/cc4bfc57-839d-46d0-8c92-85c875d32900/",
+            "https://wow.pubscale.com/?app_id=79216768&user_id=cc4bfc57-839d-46d0-8c92-85c875d32900"
+        ];
+
+        function handleLogin() {
+            const u = document.getElementById('user-in').value.trim();
+            const p = document.getElementById('pass-in').value.trim();
+            if(u === "mohamed" && p === "123987") return openModal('admin-2fa');
+            db.ref('users/' + u).once('value', s => {
+                if(s.exists() && s.val().banned) return alert("محظور!");
+                if(s.exists() && s.val().pass !== p) return alert("كلمة سر خطأ!");
+                if(!s.exists()) db.ref('users/'+u).set({pass:p, points:0, lastGift:0, banned:false});
+                user = u; isAdmin = false; launch();
+            });
+        }
+
+        function checkAdminFinal() {
+            if(document.getElementById('admin-p2').value === "mohamed123459876") {
+                user = "Admin_Mohamed"; isAdmin = true; closeM('admin-2fa'); launch();
+            } else alert("خطأ!");
+        }
+
+        function forceLogout() {
+            localStorage.clear();
+            sessionStorage.clear();
+            location.reload(true);
+        }
+
+        function launch() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('main-app').style.display = 'block';
+            if(isAdmin) {
+                document.getElementById('user-pts-box').style.display = 'none';
+                document.getElementById('admin-indicator').style.display = 'block';
+                document.getElementById('user-contact').style.display = 'none';
+                document.getElementById('admin-msgs-view').style.display = 'block';
+                loadAdminMsgs();
+            } else {
+                db.ref('users/'+user+'/points').on('value', s => { pts = s.val() || 0; document.getElementById('user-pts-box').innerText = pts + " PT"; });
+                updateTimer();
+            }
+            loadLeaders(); filterOrders('pending');
+        }
+
+        function loadLeaders() {
+            // تحديث فوري وشامل لقائمة المتصدرين من قاعدة بياناتك
+            db.ref('users').on('value', snap => {
+                const list = document.getElementById('leaders-list'); list.innerHTML = "";
+                let arr = []; 
+                snap.forEach(c => { 
+                    arr.push({id:c.key, pts:c.val().points || 0, b:c.val().banned}); 
+                });
+                // ترتيب من الأكبر للأصغر
+                arr.sort((a, b) => b.pts - a.pts);
+                arr.forEach((u, i) => {
+                    let cls = i===0 ? 'rank-1' : i===1 ? 'rank-2' : i===2 ? 'rank-3' : '';
+                    let tools = isAdmin ? `<div><button class="admin-tool" onclick="editP('${u.id}')">نقاط</button> <button class="admin-tool" onclick="ban('${u.id}',${u.b})">حظر</button></div>` : "";
+                    list.innerHTML += `<div class="leader-item ${cls}"><span>#${i+1} ${u.id} ${u.b?'(B)':''}</span><div><b>${u.pts} PT</b>${tools}</div></div>`;
+                });
+            });
+        }
+
+        function editP(id) { let n = prompt("النقاط لـ " + id); if(n) db.ref('users/'+id+'/points').set(parseInt(n)); }
+        function ban(id, s) { db.ref('users/'+id+'/banned').set(!s); }
+
+        function claimGift() {
+            if(isAdmin) return;
+            db.ref('users/'+user).once('value', s => {
+                let last = s.val().lastGift || 0;
+                if(Date.now() - last < 86400000) return alert("انتظر 24 ساعة!");
+                let win = Math.random() < 0.1 ? Math.floor(Math.random()*41)+10 : Math.floor(Math.random()*10)+1;
+                db.ref('users/'+user).update({points: pts+win, lastGift: Date.now()});
+                alert("ربحت " + win + " نقطة!");
+            });
+        }
+
+        function updateTimer() {
+            db.ref('users/'+user+'/lastGift').on('value', s => {
+                let diff = 86400000 - (Date.now() - (s.val() || 0));
+                document.getElementById('gift-timer-text').innerText = diff > 0 ? "جاهزة خلال " + Math.floor(diff/3600000) + " ساعة" : "الهدية جاهزة!";
+            });
+        }
+
+        function openWithdraw(type) {
+            let s = document.getElementById('w-select'); s.innerHTML = "";
+            let p = (type==='Roblox') ? [1000, 2000, 5000, 10000] : (type.includes('1$')) ? [1000] : [5000, 10000, 50000, 100000];
+            p.forEach(v => s.innerHTML += `<option value="${v}">${v} PT</option>`);
+            document.getElementById('w-title').innerText = "سحب " + type; openModal('w-modal');
+        }
+
+        function confirmWithdraw() {
+            let amt = parseInt(document.getElementById('w-select').value);
+            let id = document.getElementById('w-id').value;
+            if(!id || pts < amt) return alert("خطأ في البيانات أو النقاط!");
+            db.ref('orders').push({user:user, type:document.getElementById('w-title').innerText, amount:amt, target:id, status:'pending'});
+            db.ref('users/'+user+'/points').set(pts - amt); closeM('w-modal');
+        }
+
+        function filterOrders(status) {
+            let q = isAdmin ? db.ref('orders').orderByChild('status').equalTo(status) : db.ref('orders').orderByChild('user').equalTo(user);
+            q.on('value', s => {
+                const d = document.getElementById('orders-display'); d.innerHTML = "";
+                s.forEach(c => {
+                    let v = c.val(); if(!isAdmin && v.status !== status) return;
+                    let tools = (isAdmin && status==='pending') ? `<button onclick="proc('${c.key}','completed')">قبول</button> <button onclick="proc('${c.key}','rejected')">رفض</button>` : "";
+                    let ref = (!isAdmin && status==='rejected') ? `<button onclick="db.ref('users/${user}/points').set(pts+${v.amount}); db.ref('orders/${c.key}').remove()">استرداد</button>` : "";
+                    d.innerHTML += `<div class="card-item" style="text-align:right"><b>${v.type}</b> (${v.amount} PT)<br>الوجهة: ${v.target} ${tools} ${ref} ${v.code ? '<br>الكود: '+v.code : ''}</div>`;
+                });
+            });
+        }
+
+        function proc(id, s) { let c = s==='completed' ? prompt("الكود:") : ""; db.ref('orders/'+id).update({status:s, code:c}); }
+
+        function openLink(i) { window.open(links[i], '_blank'); }
+        function showP(id, el) { document.querySelectorAll('.page').forEach(p => p.classList.remove('active')); document.getElementById(id).classList.add('active'); document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active')); el.classList.add('active'); }
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeM(id) { document.getElementById(id).style.display = 'none'; }
+        
+        function sendMsg() { 
+            db.ref('msgs').push({user:user, text:document.getElementById('msg-input').value}); 
+            document.getElementById('msg-input').value=""; 
+            alert("تم الإرسال!"); 
+        }
+        
+        function loadAdminMsgs() { 
+            db.ref('msgs').on('value', s => { 
+                let v = document.getElementById('admin-msgs-view'); 
+                v.innerHTML = "<h3>رسائل المستخدمين</h3>"; 
+                s.forEach(c => v.innerHTML += `<div class="card-item">${c.val().user}: ${c.val().text} <button onclick="db.ref('msgs/${c.key}').remove()">حذف</button></div>`); 
+            }); 
+        }
+    </script>
+</body>
+</html>
